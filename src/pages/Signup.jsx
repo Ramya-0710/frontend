@@ -2,13 +2,46 @@ import { FaUser, FaLock } from "react-icons/fa";
 import { useState } from "react";
 import { FaEye, FaEyeSlash } from "react-icons/fa";
 import { Link } from "react-router-dom";
+import axios from "axios";
+import { useNavigate } from "react-router-dom";
 
 function Signup() {
+  const [name, setName] = useState("");
+const [email, setEmail] = useState("");
+const [password, setPassword] = useState("");
+const [confirmPassword, setConfirmPassword] = useState("");
+const [designation, setDesignation] = useState("");
+const [department, setDepartment] = useState("");
+const navigate = useNavigate();
   const [showPassword, setShowPassword] = useState(false);
  {/*Handle Signup*/}
   
+  const handleSignup = async () => {
+    if (password !== confirmPassword) {
+  alert("Passwords do not match ❌");
+  return;
+}
+  try {
+    const res = await axios.post("http://localhost:5000/api/auth/register", {
+      name,
+      email,
+      password,
+      designation,
+      department,
+    });
+
+    console.log(res.data);
+
+   alert("Signup successful ✅");
+navigate("/");
+
+  } catch (error) {
+    alert(error.response?.data?.message || "Signup failed ❌");
+  }
+};
+
   return (
-    <div className="h-screen flex items-center justify-center bg-[#4F97A3]">
+    <div className="h-screen flex items-center justify-center bg-white">
      
       <div className="w-[950px] h-[520px] bg-white rounded-3xl shadow-2xl flex overflow-hidden">
 
@@ -37,20 +70,34 @@ function Signup() {
 <div className="mb-4 flex items-center bg-gray-100 rounded-xl px-4 shadow-sm">
     <FaUser className="text-gray-400 mr-2" />
     <input
-      type="text"
-      placeholder="User Name"
-      className="w-full p-3 bg-transparent outline-none"
-    />
+  type="text"
+  placeholder="Name"
+  value={name}
+  onChange={(e) => setName(e.target.value)}
+  className="w-full p-3 bg-transparent outline-none"
+/>
   </div>
-
+ {/*Email*/}
+ <div className="mb-4 flex items-center bg-gray-100 rounded-xl px-4 shadow-sm">
+  <FaUser className="text-gray-400 mr-2" />
+  <input
+    type="email"
+    placeholder="Email"
+    value={email}
+    onChange={(e) => setEmail(e.target.value)}
+    className="w-full p-3 bg-transparent outline-none"
+  />
+</div>
   {/* PASSWORD */}
   <div className="mb-4 flex items-center bg-gray-100 rounded-xl px-4 shadow-sm">
    <FaLock className="text-gray-400 mr-2" />
     <input
-       type={showPassword ? "text" : "password"}
-      placeholder="Password"
-      className="w-full p-3 bg-transparent outline-none text-gray-700"
-    />
+  type={showPassword ? "text" : "password"}
+  placeholder="Password"
+  value={password}
+  onChange={(e) => setPassword(e.target.value)}
+  className="w-full p-3 bg-transparent outline-none text-gray-700"
+/>
     <span
   onClick={() => setShowPassword(!showPassword)}
   className="text-gray-500 cursor-pointer"
@@ -62,10 +109,12 @@ function Signup() {
  <div className="mb-4 flex items-center bg-gray-100 rounded-xl px-4 shadow-sm">
    <FaLock className="text-gray-400 mr-2" />
     <input
-       type={showPassword ? "text" : "password"}
-      placeholder="Confirm Password"
-      className="w-full p-3 bg-transparent outline-none text-gray-700"
-    />
+  type={showPassword ? "text" : "password"}
+  placeholder="Confirm Password"
+  value={confirmPassword}
+  onChange={(e) => setConfirmPassword(e.target.value)}
+  className="w-full p-3 bg-transparent outline-none text-gray-700"
+/>
     <span
   onClick={() => setShowPassword(!showPassword)}
   className="text-gray-500 cursor-pointer"
@@ -82,9 +131,12 @@ function Signup() {
     </label>
   </div>
  {/* SIGNUP BUTTON */}
-  <button className="w-full bg-[#1e5fa8] text-white py-3 rounded-xl hover:bg-[#154a7c] transition duration-300">
-    Sign Up
-  </button>
+ <button
+  onClick={handleSignup}
+  className="w-full bg-gradient-to-r from-[#1e73be] to-[#0f5fa8] text-white py-3 rounded-xl shadow-lg hover:scale-[1.02] transition duration-200 mb-4"
+>
+  Sign up
+</button>
 
 
   {/* BUTTON */}

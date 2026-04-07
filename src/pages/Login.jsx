@@ -23,10 +23,17 @@ const [password, setPassword] = useState("");
 
     // 3️⃣ Store token in browser
     localStorage.setItem("token", res.data.token);
+    localStorage.setItem("user", JSON.stringify(res.data.user));
 
-    // 4️⃣ Show success message
-    alert("Login successful ✅");
-    navigate("/Dashboard");
+   //alert("Login successful ✅");
+
+const user = res.data.user;
+
+if (user.role === "manager") {
+  navigate("/manager-dashboard");
+} else {
+  navigate("/employee-dashboard");
+}
   } catch (error) {
     // 5️⃣ Show error message
     alert(error.response?.data?.message || "Login failed ❌");
@@ -35,7 +42,7 @@ const [password, setPassword] = useState("");
 
    
   return (
-    <div className="h-screen flex items-center justify-center bg-[#4F97A3]">
+    <div className="h-screen flex items-center justify-center bg-white">
      
       <div className="w-[950px] h-[520px] bg-white rounded-3xl shadow-2xl flex overflow-hidden">
 
@@ -111,12 +118,7 @@ const [password, setPassword] = useState("");
   Sign in
 </button>
 </div>
-   <p className="text-sm text-center text-gray-500 mt-4">
-  Don't have an account?{" "}
-  <Link to="/signup" className="text-blue-600 font-medium">
-  Sign up
-</Link>
-</p>
+   
 </div>
 
       </div>
