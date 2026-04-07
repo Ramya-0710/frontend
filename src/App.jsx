@@ -10,6 +10,7 @@ import PendingLeaves from "./pages/PendingLeaves";
 import UpcomingLeaves from "./pages/UpcomingLeaves";
 import ApprovedLeaves from "./pages/ApprovedLeaves";
 import ApplyLeave from "./pages/ApplyLeave";
+import ManagerLayout from "./components/ManagerLayout";
 
 function App() {
   return (
@@ -22,14 +23,22 @@ function App() {
 <Route path="/upcoming-leaves" element={<UpcomingLeaves />} />
  <Route path="/approved-leaves" element={<ApprovedLeaves />} /> 
  <Route path="/apply-leave" element={<ApplyLeave />} />
- <Route
-    path="/manager-dashboard"
-    element={
-      <ProtectedRoute role="manager">
-        <ManagerDashboard />
-      </ProtectedRoute>
-    }
-  />
+ 
+ <Route path="/manager-dashboard" element={<ManagerLayout />}>
+
+  <Route index element={<ManagerDashboard />} />
+
+  <Route path="employees" element={<EmployeesPage />} />
+  <Route path="add-employee" element={<AddEmployee />} />
+
+  <Route path="manage-leaves" element={<PendingLeaves />} />
+
+  <Route path="calendar" element={<div>Calendar Page</div>} />
+  <Route path="events" element={<div>Events Page</div>} />
+  <Route path="holidays" element={<div>Holidays Page</div>} />
+  <Route path="profile" element={<div>Profile Page</div>} />
+
+</Route>
 
   <Route
     path="/employee-dashboard"

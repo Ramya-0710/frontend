@@ -99,12 +99,7 @@ const [password, setPassword] = useState("");
   + Add Employee
 </button>
 
-    <button
-      onClick={handleLogout}
-      className="bg-red-500 text-white px-4 py-2 rounded-lg"
-    >
-      Logout
-    </button>
+     
   </div>
 
 </div>
@@ -156,7 +151,7 @@ const [password, setPassword] = useState("");
 
   {/* TOTAL EMPLOYEES */}
   <div
-  onClick={() => navigate("/employees")}
+  onClick={() => navigate("employees")}
   className="bg-white p-5 rounded-xl shadow-sm cursor-pointer hover:shadow-md transition"
 >
   <h3 className="text-gray-500 text-sm">Total Employees</h3>
@@ -237,9 +232,7 @@ const [password, setPassword] = useState("");
     </table>
   </div>
 )}
-        <h2 className="text-lg text-gray-700">
-          Welcome {user?.name} 👋
-        </h2>
+       
       </div>
 
     </div>

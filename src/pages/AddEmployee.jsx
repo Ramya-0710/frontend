@@ -7,7 +7,8 @@ function AddEmployee() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-
+   const [designation, setDesignation] = useState("");
+const [department, setDepartment] = useState("");
   const handleAddEmployee = async () => {
     try {
       const token = localStorage.getItem("token");
@@ -19,6 +20,8 @@ function AddEmployee() {
           email,
           password,
           role: "employee",
+          department,
+          designation
         },
         {
           headers: {
@@ -28,11 +31,13 @@ function AddEmployee() {
       );
 
       alert("Employee created ✅");
-navigate("/manager-dashboard");
+navigate("/manager-dashboard/add-employee");
 
       setName("");
       setEmail("");
-      setPassword("");
+      setPassword("")
+      setDepartment("")
+      setDesignation("")
 
     } catch (error) {
       alert(error.response?.data?.message || "Error");
@@ -71,6 +76,21 @@ navigate("/manager-dashboard");
           value={password}
           onChange={(e) => setPassword(e.target.value)}
         />
+      
+      <input
+            type="text"
+            placeholder="Department"
+            className="border p-2 w-full mb-4 rounded"
+            value={department}
+            onChange={(e) => setDepartment(e.target.value)}
+          />
+          <input
+            type="text"
+            placeholder="Designation"
+            className="border p-2 w-full mb-4 rounded"
+            value={designation}
+            onChange={(e) => setDesignation(e.target.value)}
+          />
 
         <button
           onClick={handleAddEmployee}
