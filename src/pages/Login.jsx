@@ -12,30 +12,32 @@ const [password, setPassword] = useState("");
   const navigate = useNavigate();
    const handleLogin = async () => {
   try {
-    // 1️⃣ Send request to backend
-    const res = await axios.post("http://localhost:5000/api/auth/login", {
-      email,
-      password,
-    });
+    const res = await axios.post(
+      "http://localhost:5000/api/auth/login",
+      {
+        email,
+        password,
+      }
+    );
 
-    // 2️⃣ Print response in console
-    console.log(res.data);
+    console.log("LOGIN RESPONSE:", res.data);
 
-    // 3️⃣ Store token in browser
+    // ✅ STORE TOKEN
     localStorage.setItem("token", res.data.token);
+
+    // ✅ STORE USER
     localStorage.setItem("user", JSON.stringify(res.data.user));
 
-   //alert("Login successful ✅");
+    // ✅ REDIRECT BASED ON ROLE
+    if (res.data.user.role === "manager") {
+      window.location.href = "/manager-dashboard";
+    } else {
+      window.location.href = "/employee-dashboard";
+    }
 
-const user = res.data.user;
-
-if (user.role === "manager") {
-  navigate("/manager-dashboard");
-} else {
-  navigate("/employee-dashboard");
-}
   } catch (error) {
-    // 5️⃣ Show error message
+    console.error(error.response?.data);
+
     alert(error.response?.data?.message || "Login failed ❌");
   }
 };

@@ -1,238 +1,196 @@
-import axios from "axios";
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import axios from "axios";
+import {
+  BarChart,
+  Bar,
+  XAxis,
+  YAxis,
+  Tooltip,
+  ResponsiveContainer,
+} from "recharts";
 
 function ManagerDashboard() {
-  const navigate = useNavigate();
-  const [name, setName] = useState("");
-const [email, setEmail] = useState("");
-const [password, setPassword] = useState("");
-  const [showForm, setShowForm] = useState(false);
-  const [stats, setStats] = useState(null);
-  const [showEmployees, setShowEmployees] = useState(false);
-  const [employees, setEmployees] = useState([]);
+  const [stats, setStats] = useState({});
+  const [pendingLeaves, setPendingLeaves] = useState([]);
+  const [chartData, setChartData] = useState([]);
+
   useEffect(() => {
-  const fetchStats = async () => {
+  const fetchData = async () => {
     try {
       const token = localStorage.getItem("token");
 
-      const res = await axios.get("http://localhost:5000/api/dashboard", {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      });
+      // DASHBOARD DATA
+      const res = await axios.get(
+        "http://localhost:5000/api/dashboard",
+        {
+          headers: { Authorization: `Bearer ${token}` },
+        }
+      );
 
+      console.log("DASHBOARD:", res.data);
       setStats(res.data);
+
+      // 🔥 PENDING LEAVES
+      const pendingRes = await axios.get(
+        "http://localhost:5000/api/dashboard/pending",
+        {
+          headers: { Authorization: `Bearer ${token}` },
+        }
+      );
+
+      console.log("PENDING:", pendingRes.data);
+      setPendingLeaves(pendingRes.data);
+
+      // 🔥 TEMP CHART DATA (so chart shows)
+      setChartData([
+        { month: "Jan", value: 10 },
+        { month: "Feb", value: 20 },
+        { month: "Mar", value: 30 },
+        { month: "Apr", value: 15 },
+        { month: "May", value: 25 },
+      ]);
+
     } catch (error) {
-      console.error(error);
+      console.error("ERROR:", error.response?.data || error.message);
     }
   };
-   const fetchEmployees = async () => {
-  try {
+
+  fetchData();
+}, []);;
+
+  // APPROVE / REJECT
+  const handleAction = async (id, status) => {
     const token = localStorage.getItem("token");
 
-    const res = await axios.get("http://localhost:5000/api/users/employees", {
-      headers: {
-        Authorization: `Bearer ${token}`,
-      },
-    });
-
-    setEmployees(res.data);
-  } catch (error) {
-    console.error(error);
-  }
-};
-  fetchStats();
-  fetchEmployees();
-}, []);
-  const handleLogout = () => {
-    localStorage.clear();
-    window.location.href = "/";
-  };
-
-  const user = JSON.parse(localStorage.getItem("user"));
-  const handleAddEmployee = async () => {
-  try {
-    const token = localStorage.getItem("token");
-
-    await axios.post(
-      "http://localhost:5000/api/auth/register",
-      {
-        name,
-        email,
-        password,
-        role: "employee",
-      },
-      {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      }
+    await axios.put(
+      `http://localhost:5000/api/leaves/${id}`,
+      { status },
+      { headers: { Authorization: `Bearer ${token}` } }
     );
 
-    alert("Employee created ✅");
+    alert(`Leave ${status}`);
+    window.location.reload();
+  };
 
-    setShowForm(false);
-    setName("");
-    setEmail("");
-    setPassword("");
-
-  } catch (error) {
-    alert(error.response?.data?.message || "Error");
-  }
-};
   return (
-    <div className="min-h-screen bg-gray-100 p-6">
+    <div>
 
       {/* HEADER */}
       <div className="flex justify-between items-center mb-6">
+        <h1 className="text-2xl font-bold">Dashboard</h1>
 
-  <h1 className="text-2xl font-bold text-gray-800">
-    Manager Dashboard 👨‍💼
-  </h1>
+        <button className="bg-green-600 text-white px-4 py-2 rounded">
+          + Add Event
+        </button>
+      </div>
 
-  <div className="flex gap-3">
-    <button
-  onClick={() => navigate("/add-employee")}
-  className="bg-blue-600 text-white px-4 py-2 rounded-lg"
->
-  + Add Employee
-</button>
+      {/* CARDS */}
+      <div className="grid grid-cols-5 gap-6 mb-6">
 
-     
-  </div>
+        <div className="bg-white p-3 rounded-xl shadow">
+          <h3 className="text-gray-500 text-sm">Employees</h3>
+          <p className="text-2xl font-bold">{stats.totalEmployees || 0}</p>
+        </div>
 
-</div>
-     {showForm && (
-  <div className="bg-white p-6 rounded-xl shadow-md mb-6">
+        <div className="bg-white p-3 rounded-xl shadow">
+          <h3 className="text-gray-500 text-sm">Approved</h3>
+          <p className="text-2xl font-bold text-green-600">
+            {stats.approvedLeaves || 0}
+          </p>
+        </div>
 
-    <h2 className="text-lg font-semibold mb-4">
-      Add Employee
-    </h2>
+        <div className="bg-white p-3 rounded-xl shadow">
+          <h3 className="text-gray-500 text-sm">Pending</h3>
+          <p className="text-2xl font-bold text-yellow-500">
+            {stats.pendingLeaves || 0}
+          </p>
+        </div>
 
-    <input
-      type="text"
-      placeholder="Name"
-      className="border p-2 w-full mb-3 rounded"
-      value={name}
-      onChange={(e) => setName(e.target.value)}
-    />
+        <div className="bg-white p-3 rounded-xl shadow">
+          <h3 className="text-gray-500 text-sm">On Leave Today</h3>
+          <p className="text-2xl font-bold text-red-500">
+            {stats.todayLeaveCount || 0}
+          </p>
+        </div>
 
-    <input
-      type="email"
-      placeholder="Email"
-      className="border p-2 w-full mb-3 rounded"
-      value={email}
-      onChange={(e) => setEmail(e.target.value)}
-    />
+      {/*upcoming leaves*/}
+       <div className="bg-white p-3 rounded-xl shadow">
+          <h3 className="text-gray-500 text-sm">Upcoming Leaves</h3>
+          <p className="text-2xl font-bold text-red-500">
+            {stats.pendingLeavesCount || 0}
+          </p>
+        </div>
 
-    <input
-      type="password"
-      placeholder="Temporary Password"
-      className="border p-2 w-full mb-3 rounded"
-      value={password}
-      onChange={(e) => setPassword(e.target.value)}
-    />
 
-    <button
-      onClick={handleAddEmployee} 
-      className="bg-green-600 text-white px-4 py-2 rounded"
-    >
-      Create Employee
-    </button>
+      </div>
 
-  </div>
-)}
+      {/* MAIN GRID */}
+      <div className="grid grid-cols-3 gap-6">
 
-      {/* WELCOME */}
-      <div className="bg-white p-6 rounded-xl shadow-sm">
-   {/* STATS */}
-<div className="grid grid-cols-3 gap-6 mt-6">
+        {/* CHART */}
+        <div className="col-span-2 bg-white p-6 rounded-xl shadow">
+          <h2 className="font-semibold mb-4">Leave Analytics</h2>
 
-  {/* TOTAL EMPLOYEES */}
-  <div
-  onClick={() => navigate("employees")}
-  className="bg-white p-5 rounded-xl shadow-sm cursor-pointer hover:shadow-md transition"
->
-  <h3 className="text-gray-500 text-sm">Total Employees</h3>
-  <p className="text-2xl font-bold text-gray-800 mt-2">
-    {stats?.totalEmployees || 0}
-  </p>
-</div>
+          <ResponsiveContainer width="50%" height={230}>
+            <BarChart data={chartData}>
+              <XAxis dataKey="month" />
+              <YAxis />
+              <Tooltip />
+              <Bar dataKey="value" fill="#22c55e" />
+            </BarChart>
+          </ResponsiveContainer>
+        </div>
 
-  {/* APPROVED LEAVES */}
-  <div
-  onClick={() => navigate("/approved-leaves")}
-  className="bg-white p-5 rounded-xl shadow-sm cursor-pointer"
->
-  <h3 className="text-gray-500 text-sm">Approved Leaves</h3>
-  <p className="text-2xl font-bold text-green-600 mt-2">
-    {stats?.approvedLeaves || 0}
-  </p>
-</div>
+        {/* REMINDERS */}
+        <div className="bg-white p-6 rounded-xl shadow">
+          <h2 className="font-semibold mb-4">Reminders</h2>
 
-  {/* PENDING LEAVES */}
-   
+          {stats.upcomingLeaves?.slice(0, 3).map((r, i) => (
+            <div key={i} className="mb-3">
+              <p className="font-medium">{r.name}</p>
+              <p className="text-sm text-gray-500">
+                {new Date(r.startDate).toLocaleDateString()}
+              </p>
+            </div>
+          ))}
 
-  <div
-  onClick={() => navigate("/today-leaves")}
-  className="bg-white p-5 rounded-xl shadow-sm cursor-pointer"
->
-  <h3 className="text-gray-500 text-sm">On Leave Today</h3>
-  <p className="text-2xl font-bold text-red-500 mt-2">
-    {stats?.todayLeaveCount || 0}
-  </p>
-</div>
- 
-  <div
-  onClick={() => navigate("/pending-leaves")}
-  className="bg-white p-5 rounded-xl shadow-sm cursor-pointer"
->
-  <h3 className="text-gray-500 text-sm">Pending Leaves</h3>
-  <p className="text-2xl font-bold text-yellow-500 mt-2">
-    {stats?.pendingLeaves || 0}
-  </p>
-</div>
+        </div>
 
-<div
-  onClick={() => navigate("/upcoming-leaves")}
-  className="bg-white p-5 rounded-xl shadow-sm cursor-pointer"
->
-  <h3 className="text-gray-500 text-sm">Upcoming Leaves</h3>
-  <p className="text-2xl font-bold text-blue-500 mt-2">
-    {stats?.upcomingLeaves?.length || 0}
-  </p>
-</div> 
+        {/* PENDING LEAVES */}
+        <div className="col-span-2 bg-white p-6 rounded-xl shadow">
+          <h2 className="font-semibold mb-4">Pending Leaves</h2>
 
-</div>
-     {showEmployees && (
-  <div className="bg-white mt-8 p-6 rounded-xl shadow-sm">
-    <h2 className="text-lg font-semibold mb-4">Employees</h2>
+          {pendingLeaves.map((leave) => (
+            <div
+              key={leave._id}
+              className="flex justify-between items-center border-b py-2"
+            >
+              <div>
+                <p>{leave.name}</p>
+                <p className="text-sm text-gray-500">
+                  {new Date(leave.startDate).toLocaleDateString()}
+                </p>
+              </div>
 
-    <table className="w-full text-left">
-      <thead>
-        <tr className="text-gray-500 text-sm">
-          <th className="pb-2">Name</th>
-          <th>Email</th>
-          <th>Department</th>
-          <th>Designation</th>
-        </tr>
-      </thead>
+              <div className="flex gap-2">
+                <button
+                  onClick={() => handleAction(leave._id, "Approved")}
+                  className="bg-green-500 text-white px-3 py-1 rounded"
+                >
+                  Approve
+                </button>
 
-      <tbody>
-        {employees.map((emp) => (
-          <tr key={emp._id} className="border-t">
-            <td className="py-2">{emp.name}</td>
-            <td>{emp.email}</td>
-            <td>{emp.department || "-"}</td>
-            <td>{emp.designation || "-"}</td>
-          </tr>
-        ))}
-      </tbody>
-    </table>
-  </div>
-)}
-       
+                <button
+                  onClick={() => handleAction(leave._id, "Rejected")}
+                  className="bg-red-500 text-white px-3 py-1 rounded"
+                >
+                  Reject
+                </button>
+              </div>
+            </div>
+          ))}
+        </div>
+
       </div>
 
     </div>
